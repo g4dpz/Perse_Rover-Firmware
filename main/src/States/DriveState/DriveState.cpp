@@ -21,6 +21,7 @@
 #include "Actions/PanicAction.h"
 #include "Services/Audio.h"
 #include "States/PairState.h"
+#include "States/ReconnectState.h"
 #include "Devices/Battery.h"
 #include "Devices/Input.h"
 #include "Util/stdafx.h"
@@ -181,7 +182,7 @@ void DriveState::loop(){
 
 	if(shouldTransition){
 		if(auto parentStateMachine = Services.get<StateMachine>(Service::StateMachine)){
-			parentStateMachine->transition<PairState>();
+			parentStateMachine->transition<ReconnectState>();
 			return;
 		}
 	}

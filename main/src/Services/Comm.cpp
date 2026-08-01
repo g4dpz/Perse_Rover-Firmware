@@ -99,7 +99,9 @@ void Comm::loop(){
 
 		if(readOK){
 			Event e = processPacket(packet);
-			Events::post(Facility::Comm, e);
+			if(e.type != CommType::None){
+				Events::post(Facility::Comm, e);
+			}
 		}
 	}
 
@@ -165,6 +167,12 @@ Comm::Event Comm::processPacket(const ControlPacket& packet){
 		}
 		case CommType::ConnectionStrength:{
 			e.connectionStrength = (ConnectionStrength)packet.data;
+			break;
+		}
+		case CommType::Heartbeat:{
+			// Echo heartbeat back to controller immediately
+			sendPacket(packet);
+			e.type = CommType::None; // Don't propagate heartbeat as a comm event
 			break;
 		}
 		case CommType::ModulePlug:
