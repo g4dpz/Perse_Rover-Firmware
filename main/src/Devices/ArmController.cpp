@@ -3,7 +3,7 @@
 #include "Devices/Servo.h"
 #include "Pins.hpp"
 #include "Services/Comm.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Util/stdafx.h"
 #include "Services/Audio.h"
 
@@ -60,7 +60,7 @@ ArmState ArmController::getDefaultState() const {
 }
 
 void ArmController::sendState(const ArmState& state, bool local) const {
-	auto comm = (Comm*)Services.get(Service::Comm);
+	auto comm = Services.get<Comm>(Service::Comm);
 	if (comm == nullptr) {
 		return;
 	}

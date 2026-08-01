@@ -1,13 +1,13 @@
 #include "PlayAudioAction.h"
 #include "Services/Audio.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
 void PlayAudioAction::loop(){
 	if(played){
 		return;
 	}
 
-	Audio* audio = (Audio*) Services.get(Service::Audio);
+	Audio* audio = Services.get<Audio>(Service::Audio);
 	if(audio == nullptr){
 		return;
 	}

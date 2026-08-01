@@ -1,11 +1,11 @@
 #include "RandSoundPlayer.h"
 #include "Util/stdafx.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include <esp_log.h>
 
 static const char* TAG = "RandPlayer";
 
-RandSoundPlayer::RandSoundPlayer() : audio(*(Audio*) Services.get(Service::Audio)){
+RandSoundPlayer::RandSoundPlayer() : audio(*Services.get<Audio>(Service::Audio)){
 
 	srand(millis() * millis());
 	randThreshold = getRandThresh();

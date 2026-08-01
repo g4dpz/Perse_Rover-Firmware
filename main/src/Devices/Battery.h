@@ -5,7 +5,7 @@
 #include <esp_efuse.h>
 #include <Threaded.h>
 #include <Hysteresis.h>
-#include "Services/ADCReader.h"
+#include <ADCReader.h>
 #include "Events.h"
 
 class Battery : private SleepyThreaded

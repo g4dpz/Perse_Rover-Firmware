@@ -5,7 +5,7 @@
 #include "Events.h"
 #include "Util/stdafx.h"
 #include "Services/Comm.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Services/Audio.h"
 
 #define MAX_READ 4600    // 4.6V
@@ -89,7 +89,7 @@ void Battery::sleepyLoop() {
 		if(tcpEvent->status == TCPServer::Event::Status::Connected){
 			shouldSendState = true;
 
-			if(Comm* comm = (Comm*) Services.get(Service::Comm)){
+			if(Comm* comm = Services.get<Comm>(Service::Comm)){
 				const uint8_t newValue = getPerc();
 				comm->sendBattery(newValue);
 				oldValueSent = newValue;
@@ -115,7 +115,7 @@ void Battery::sleepyLoop() {
 		return;
 	}
 
-	Comm* comm = (Comm*) Services.get(Service::Comm);
+	Comm* comm = Services.get<Comm>(Service::Comm);
 	if(comm == nullptr){
 		return;
 	}

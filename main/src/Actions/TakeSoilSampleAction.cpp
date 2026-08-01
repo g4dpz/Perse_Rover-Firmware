@@ -1,10 +1,10 @@
 #include "TakeSoilSampleAction.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Util/stdafx.h"
 #include "Devices/ArmController.h"
 
 TakeSoilSampleAction::TakeSoilSampleAction() : startTime(millis()){
-	controller = (ArmController*)Services.get(Service::ArmController);
+	controller = Services.get<ArmController>(Service::ArmController);
 
 	if (controller == nullptr) {
 		return;

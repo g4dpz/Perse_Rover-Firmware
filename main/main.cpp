@@ -4,7 +4,9 @@
 #include <driver/gpio.h>
 #include <esp_log.h>
 #include <esp_sleep.h>
-#include "Util/Services.h"
+#include <ServiceLocator.h>
+#include <SingleExpanderLED.h>
+#include <SinglePwmLED.h>
 #include "Util/stdafx.h"
 #include "Events.h"
 #include "Pins.hpp"
@@ -25,7 +27,7 @@
 #include "Services/Audio.h"
 #include "States/PairState.h"
 #include "Services/StateMachine.h"
-#include "Services/LEDService.h"
+#include <LEDService.h>
 #include "Services/Feed.h"
 #include "Services/Modules.h"
 #include "States/DemoState.h"
@@ -63,7 +65,7 @@ void init(){
 
 
 	auto settings = new Settings();
-	Services.set(Service::Settings, settings);
+	Services.set<Settings>(Service::Settings, settings);
 
 	auto adc1 = new ADC(ADC_UNIT_1);
 
@@ -77,10 +79,21 @@ void init(){
 		return;
 	}
 
-	Services.set(Service::Battery, battery);
+	Services.set<Battery>(Service::Battery, battery);
 
-	auto led = new LEDService(*aw9523);
-	Services.set(Service::LED, led);
+	auto led = new LEDService();
+	led->registerLED(LED::Camera, new SingleExpanderLED(*aw9523, EXP_LED_CAM, 0x05));
+	led->registerLED(LED::Rear, new SingleExpanderLED(*aw9523, EXP_LED_REAR, 0xFF));
+	led->registerLED(LED::MotorLeft, new SingleExpanderLED(*aw9523, EXP_LED_MOTOR_L, 0xFF));
+	led->registerLED(LED::MotorRight, new SingleExpanderLED(*aw9523, EXP_LED_MOTOR_R, 0xFF));
+	led->registerLED(LED::Arm, new SingleExpanderLED(*aw9523, EXP_LED_ARM, 0x0B));
+	led->registerLED(LED::HeadlightLeft, new SingleExpanderLED(*aw9523, EXP_LED_FRONT_L, 0x10));
+	led->registerLED(LED::HeadlightsRight, new SingleExpanderLED(*aw9523, EXP_LED_FRONT_R, 0x10));
+	led->registerLED(LED::StatusGreen, new SingleExpanderLED(*aw9523, EXP_LED_STATUS_GREEN, 0x10));
+	led->registerLED(LED::StatusYellow, new SingleExpanderLED(*aw9523, EXP_LED_STATUS_YELLOW, 0xFF));
+	led->registerLED(LED::StatusRed, new SingleExpanderLED(*aw9523, EXP_LED_STATUS_RED, 0xFF));
+	led->begin();
+	Services.set<LEDService>(Service::LED, led);
 
 	led->on(LED::Arm);
 
@@ -96,44 +109,44 @@ void init(){
 	auto spiffs = new SPIFFS();
 
 	auto wifi = new WiFiAP();
-	Services.set(Service::WiFi, wifi);
+	Services.set<WiFiAP>(Service::WiFi, wifi);
 	auto tcp = new TCPServer();
-	Services.set(Service::TCP, tcp);
+	Services.set<TCPServer>(Service::TCP, tcp);
 
 	auto feed = new Feed(*i2c);
-	Services.set(Service::Feed, feed);
+	Services.set<Feed>(Service::Feed, feed);
 
 	auto audio = new Audio(*aw9523);
-	Services.set(Service::Audio, audio);
+	Services.set<Audio>(Service::Audio, audio);
 
 	led->breathe(LED::Rear);
 
 	auto input = new Input(*aw9523);
-	Services.set(Service::Input, input);
+	Services.set<Input>(Service::Input, input);
 
 	auto comm = new Comm();
-	Services.set(Service::Comm, comm);
+	Services.set<Comm>(Service::Comm, comm);
 
 	auto headlightsController = new HeadlightsController();
-	Services.set(Service::HeadLightsController, headlightsController);
+	Services.set<HeadlightsController>(Service::HeadLightsController, headlightsController);
 
 	auto motorDriveController = new MotorDriveController();
-	Services.set(Service::MotorDriveController, motorDriveController);
+	Services.set<MotorDriveController>(Service::MotorDriveController, motorDriveController);
 
 	auto armController = new ArmController();
-	Services.set(Service::ArmController, armController);
+	Services.set<ArmController>(Service::ArmController, armController);
 
 	auto cameraController = new CameraController();
-	Services.set(Service::CameraController, cameraController);
+	Services.set<CameraController>(Service::CameraController, cameraController);
 
 	auto modules = new Modules(*i2c, *adc1);
-	Services.set(Service::Modules, modules);
+	Services.set<Modules>(Service::Modules, modules);
 
 	auto stateMachine = new StateMachine();
-	Services.set(Service::StateMachine, stateMachine);
+	Services.set<StateMachine>(Service::StateMachine, stateMachine);
 
 	auto lowBatteryService = new BatteryLowService();
-	Services.set(Service::LowBattery, lowBatteryService);
+	Services.set<BatteryLowService>(Service::LowBattery, lowBatteryService);
 
 	auto inactivityService = new InactivityService();
 
@@ -143,33 +156,33 @@ void init(){
 	stateMachine->begin();
 
 	battery->setShutdownCallback([](){
-		if(TCPServer* tcp = (TCPServer*) Services.get(Service::TCP)){
+		if(auto tcp = Services.get<TCPServer>(Service::TCP)){
 			tcp->disconnect();
 		}
 
-		if(StateMachine* stateMachine = (StateMachine*) Services.get(Service::StateMachine)){
-			Services.set(Service::StateMachine, nullptr);
+		if(auto stateMachine = Services.get<StateMachine>(Service::StateMachine)){
+			Services.set<StateMachine>(Service::StateMachine, nullptr);
 			delete stateMachine;
 		}
 
-		if(MotorDriveController* motors = (MotorDriveController*) Services.get(Service::MotorDriveController)){
+		if(auto motors = Services.get<MotorDriveController>(Service::MotorDriveController)){
 			motors->setControl(Local);
 			motors->setLocally({});
 		}
 
-		if(BatteryLowService* lowBatteryService = (BatteryLowService*) Services.get(Service::LowBattery)){
-			Services.set(Service::LowBattery, nullptr);
+		if(auto lowBatteryService = Services.get<BatteryLowService>(Service::LowBattery)){
+			Services.set<BatteryLowService>(Service::LowBattery, nullptr);
 			delete lowBatteryService;
 		}
 
-		if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+		if(auto led = Services.get<LEDService>(Service::LED)){
 			for(int i = 0; i < (uint8_t) LED::COUNT; i++){
 				led->off((LED) i);
 			}
 		}
 
-		if(Audio* audio = (Audio*) Services.get(Service::Audio)){
-			Services.set(Service::Audio, nullptr);
+		if(auto audio = Services.get<Audio>(Service::Audio)){
+			Services.set<Audio>(Service::Audio, nullptr);
 			audio->play("/spiffs/General/BattEmptyRover.aac", true);
 			delayMillis(3000);
 			delete audio;

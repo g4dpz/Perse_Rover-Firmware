@@ -103,6 +103,7 @@ bool TCPServer::read(uint8_t* buf, size_t count){
 	}
 
 	if(count == 0) return true;
+	if(buf == nullptr) return false;
 
 	size_t total = 0;
 	while(total < count){
@@ -144,6 +145,7 @@ bool TCPServer::write(uint8_t* data, size_t count){
 	}
 
 	if(count == 0) return true;
+	if(data == nullptr) return false;
 
 	size_t total = 0;
 	while(total < count){

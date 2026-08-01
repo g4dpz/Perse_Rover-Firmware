@@ -2,7 +2,7 @@
 #define PERSE_ROVER_CO2SENSOR_H
 
 #include "Services/Modules.h"
-#include "Services/ADCReader.h"
+#include <ADCReader.h>
 
 class CO2Sensor : private SleepyThreaded {
 public:

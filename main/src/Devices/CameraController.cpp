@@ -3,7 +3,7 @@
 #include "Servo.h"
 #include "Pins.hpp"
 #include "Services/Comm.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Util/stdafx.h"
 
 static const char* const TAG = "HeadlightsController";
@@ -47,7 +47,7 @@ CameraState CameraController::getDefaultState() const {
 }
 
 void CameraController::sendState(const CameraState &state, bool local) const {
-	auto comm = (Comm*)Services.get(Service::Comm);
+	auto comm = Services.get<Comm>(Service::Comm);
 	if (comm == nullptr){
 		return;
 	}

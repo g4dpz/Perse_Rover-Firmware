@@ -1,9 +1,9 @@
 #include "GoTowardsAction.h"
 #include "Devices/MotorDriveController.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
 GoTowardsAction::GoTowardsAction(){
-	controller = (MotorDriveController*)Services.get(Service::MotorDriveController);
+	controller = Services.get<MotorDriveController>(Service::MotorDriveController);
 
 	if (controller == nullptr){
 		return;

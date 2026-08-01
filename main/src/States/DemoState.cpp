@@ -1,10 +1,10 @@
 #include "DemoState.h"
 #include "Devices/Input.h"
 #include "Services/StateMachine.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "PairState.h"
 #include "Util/stdafx.h"
-#include "Services/LEDService.h"
+#include <LEDService.h>
 #include "Pins.hpp"
 
 const DemoState::Action DemoState::Actions[] = {
@@ -36,7 +36,7 @@ DemoState::DemoState(MotorDriveController& motors, ArmController& arm, CameraCon
 
 	Events::listen(Facility::Input, &evts);
 
-	if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+	if(LEDService* led = Services.get<LEDService>(Service::LED)){
 		led->blink(LED::StatusGreen, 0);
 
 		led->on(LED::Rear);
@@ -67,7 +67,7 @@ DemoState::~DemoState(){
 	arm.setControl(Remote);
 	motors.setControl(Remote);
 
-	if(LEDService* ledService = (LEDService*) Services.get(Service::LED)){
+	if(LEDService* ledService = Services.get<LEDService>(Service::LED)){
 		for(const LED led: { LED::StatusRed, LED::StatusGreen, LED::Rear, LED::MotorLeft, LED::MotorRight, LED::HeadlightLeft, LED::HeadlightsRight }){
 			ledService->off(led);
 		}
@@ -82,7 +82,7 @@ void DemoState::loop(){
 			if(data->btn == Input::Pair && data->action == Input::Data::Press){
 				Events::free(evt);
 
-				auto stateMachine = (StateMachine*) Services.get(Service::StateMachine);
+				auto stateMachine = Services.get<StateMachine>(Service::StateMachine);
 				stateMachine->transition<PairState>();
 
 				return;

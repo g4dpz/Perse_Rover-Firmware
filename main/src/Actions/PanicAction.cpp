@@ -3,43 +3,43 @@
 #include "Devices/MotorDriveController.h"
 #include "Devices/CameraController.h"
 #include "Devices/ArmController.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Util/stdafx.h"
 #include "Services/Comm.h"
 #include "Services/TCPServer.h"
-#include "Services/LEDService.h"
+#include <LEDService.h>
 #include "Services/Audio.h"
 #include "Services/Feed.h"
 
 PanicAction::PanicAction() : startTime(millis()), lastPlay(startTime), eventQueue(10){
-	if(Feed* feed = (Feed*) Services.get(Service::Feed)){
+	if(auto feed = Services.get<Feed>(Service::Feed)){
 		feed->disableScanning();
 	}
 
 	Events::listen(Facility::Comm, &eventQueue);
 	Events::listen(Facility::TCP, &eventQueue);
 
-	armController = (ArmController*) Services.get(Service::ArmController);
+	armController = Services.get<ArmController>(Service::ArmController);
 	if(armController != nullptr){
 		armController->setControl(DeviceControlType::Local);
 	}
 
-	headlightsController = (HeadlightsController*) Services.get(Service::HeadLightsController);
+	headlightsController = Services.get<HeadlightsController>(Service::HeadLightsController);
 	if(headlightsController != nullptr){
 		headlightsController->setControl(DeviceControlType::Local);
 	}
 
-	cameraController = (CameraController*) Services.get(Service::CameraController);
+	cameraController = Services.get<CameraController>(Service::CameraController);
 	if(cameraController != nullptr){
 		cameraController->setControl(DeviceControlType::Local);
 	}
 
-	motorDriveController = (MotorDriveController*) Services.get(Service::MotorDriveController);
+	motorDriveController = Services.get<MotorDriveController>(Service::MotorDriveController);
 	if(motorDriveController != nullptr){
 		motorDriveController->setControl(DeviceControlType::Local);
 	}
 
-	Audio* audio = (Audio*) Services.get(Service::Audio);
+	auto audio = Services.get<Audio>(Service::Audio);
 	if (audio != nullptr) {
 		audio->play("/spiffs/Systems/PanicOn.aac", true);
 	}
@@ -65,12 +65,12 @@ PanicAction::~PanicAction(){
 		motorDriveController->setControl(DeviceControlType::Remote);
 	}
 
-	LEDService* led = (LEDService*) Services.get(Service::LED);
+	LEDService* led = Services.get<LEDService>(Service::LED);
 	if (led == nullptr){
 		return;
 	}
 
-	Audio* audio = (Audio*) Services.get(Service::Audio);
+	Audio* audio = Services.get<Audio>(Service::Audio);
 	if (audio != nullptr) {
 		audio->play("/spiffs/Systems/PanicOff.aac", true);
 	}
@@ -114,7 +114,7 @@ void PanicAction::loop(){
 	}else if(iteration == 7){
 		motorDriveController->setLocally({.DriveDirection = {.dir = 0, .speed = 0.0f}});
 
-		LEDService* led = (LEDService*) Services.get(Service::LED);
+		LEDService* led = Services.get<LEDService>(Service::LED);
 		if (led == nullptr){
 			return;
 		}
@@ -124,7 +124,7 @@ void PanicAction::loop(){
 		led->blink(LED::HeadlightLeft, 0, DelayBetweenMovements);
 		led->blink(LED::HeadlightsRight, 0, DelayBetweenMovements);
 	}else if(iteration == 8){
-		LEDService* led = (LEDService*) Services.get(Service::LED);
+		LEDService* led = Services.get<LEDService>(Service::LED);
 		if (led == nullptr){
 			return;
 		}
@@ -135,7 +135,7 @@ void PanicAction::loop(){
 	if(iteration >= 4 && millis() - lastPlay >= DelayBetweenBeeps){
 		lastPlay = millis();
 
-		if(Audio* audio = (Audio*) Services.get(Service::Audio)){
+		if(auto audio = Services.get<Audio>(Service::Audio)){
 			if(audio->getCurrentPlayingFile().empty()){
 				audio->play("/spiffs/Beep3.aac");
 			}

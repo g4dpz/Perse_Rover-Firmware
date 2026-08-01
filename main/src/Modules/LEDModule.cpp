@@ -1,6 +1,6 @@
 #include "LEDModule.h"
 #include "Util/stdafx.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Devices/HeadlightsController.h"
 
 LEDModule::LEDModule(ModuleBus bus) : SleepyThreaded(10, "LEDModule", 2 * 1024), pinout(bus == ModuleBus::Left ? A_CTRL_1 : B_CTRL_1, true), queue(10), bus(bus){
@@ -8,11 +8,11 @@ LEDModule::LEDModule(ModuleBus bus) : SleepyThreaded(10, "LEDModule", 2 * 1024),
 	Events::listen(Facility::TCP, &queue);
 	start();
 
-	if(const HeadlightsController* controller = (HeadlightsController*) Services.get(Service::HeadLightsController)){
+	if(const HeadlightsController* controller = Services.get<HeadlightsController>(Service::HeadLightsController)){
 		state = controller->getCurrentState().Mode == HeadlightsMode::On;
 		pinout.set(state);
 
-		if(Comm* comm = (Comm*) Services.get(Service::Comm)){
+		if(Comm* comm = Services.get<Comm>(Service::Comm)){
 			const ModuleData data = {
 					ModuleType::LED,
 					bus,
@@ -60,7 +60,7 @@ void LEDModule::sleepyLoop(){
 		return;
 	}
 
-	Comm* comm = (Comm*) Services.get(Service::Comm);
+	Comm* comm = Services.get<Comm>(Service::Comm);
 	if(comm == nullptr){
 		return;
 	}

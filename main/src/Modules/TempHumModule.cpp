@@ -1,10 +1,10 @@
 #include "TempHumModule.h"
 #include "Util/stdafx.h"
 #include "Services/Modules.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
 TempHumModule::TempHumModule(I2C& i2c, ModuleBus bus) : SleepyThreaded(Modules::ModuleSendInterval, "TempHum", 2 * 1024),
-														i2c(i2c), bus(bus), comm(((Comm*) Services.get(Service::Comm))){
+														i2c(i2c), bus(bus), comm(Services.get<Comm>(Service::Comm)){
 	ESP_ERROR_CHECK(i2c.write(Addr, 0x00));
 
 	start();

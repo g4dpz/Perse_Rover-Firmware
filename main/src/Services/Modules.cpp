@@ -10,7 +10,7 @@
 #include "Modules/MotionSensor.h"
 #include "Modules/CO2Sensor.h"
 #include "Services/TCPServer.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Util/stdafx.h"
 
 const std::unordered_map<ModuleType, std::pair<std::function<void*(I2C& i2c, ModuleBus bus, ADC& adc)>, std::function<void(void*)>>> ModuleConstrDestr = {
@@ -58,8 +58,8 @@ const std::unordered_map<ModuleType, Modules::ModuleAudio> Modules::AudioFilesMa
 };
 
 Modules::Modules(I2C& i2c, ADC& adc) : SleepyThreaded(CheckInterval, "Modules", 4 * 1024, 5, 1),
-									   i2c(i2c), comm(*((Comm*) Services.get(Service::Comm))), adc(adc),
-									   audio(((Audio*) Services.get(Service::Audio))), tca(i2c),
+									   i2c(i2c), comm(*Services.get<Comm>(Service::Comm)), adc(adc),
+									   audio(Services.get<Audio>(Service::Audio)), tca(i2c),
 									   connectionThread([this](){ connectionLoop(); }, "ModulesConnection", 3 * 1024, 5, 1),
 									   connectionQueue(10){
 	Modules::sleepyLoop();

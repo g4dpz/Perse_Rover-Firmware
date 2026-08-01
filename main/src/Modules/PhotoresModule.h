@@ -2,7 +2,7 @@
 #define PERSE_ROVER_PHOTORESMODULE_H
 
 #include "Services/Modules.h"
-#include "Services/ADCReader.h"
+#include <ADCReader.h>
 
 class PhotoresModule : private SleepyThreaded {
 public:

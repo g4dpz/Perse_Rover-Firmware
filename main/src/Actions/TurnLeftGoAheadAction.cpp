@@ -1,11 +1,11 @@
 #include "TurnLeftGoAheadAction.h"
 #include "Util/stdafx.h"
 #include "Devices/MotorDriveController.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Devices/Battery.h"
 
 TurnLeftGoAheadAction::TurnLeftGoAheadAction() : startTime(millis()){
-	controller = (MotorDriveController*) Services.get(Service::MotorDriveController);
+	controller = Services.get<MotorDriveController>(Service::MotorDriveController);
 
 	if(controller == nullptr){
 		return;
@@ -33,7 +33,7 @@ void TurnLeftGoAheadAction::loop(){
 	const uint64_t deltaTime = millis() - startTime;
 	MotorDriveState state{ .DriveDirection = { .dir = 0, .speed = 1.0f }};
 
-	Battery* battery = (Battery*)Services.get(Service::Battery);
+	Battery* battery = Services.get<Battery>(Service::Battery);
 	if (battery == nullptr){
 		markForDestroy();
 		return;
@@ -52,7 +52,7 @@ void TurnLeftGoAheadAction::loop(){
 }
 
 bool TurnLeftGoAheadAction::readyToTransition() const{
-	Battery* battery = (Battery*)Services.get(Service::Battery);
+	Battery* battery = Services.get<Battery>(Service::Battery);
 	if (battery == nullptr){
 		return true;
 	}

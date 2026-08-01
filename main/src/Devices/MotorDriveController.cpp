@@ -2,8 +2,8 @@
 #include <esp_log.h>
 #include "Services/Comm.h"
 #include "Devices/Motors.h"
-#include "Services/LEDService.h"
-#include "Util/Services.h"
+#include <LEDService.h>
+#include <ServiceLocator.h>
 
 static const char* const TAG = "MotorDriveController";
 
@@ -69,7 +69,7 @@ void MotorDriveController::write(const MotorDriveState& state) {
 	motorControl->setRight(rightSpeed);
 
 	if(previousState.DriveDirection.dir != dir || dir == 0){
-		LEDService* led = (LEDService*) Services.get(Service::LED);
+		LEDService* led = Services.get<LEDService>(Service::LED);
 		if(led == nullptr){
 			return;
 		}

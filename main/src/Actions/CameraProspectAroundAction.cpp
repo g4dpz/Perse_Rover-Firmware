@@ -1,10 +1,10 @@
 #include "CameraProspectAroundAction.h"
 #include "Util/stdafx.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Devices/CameraController.h"
 
 CameraProspectAroundAction::CameraProspectAroundAction() : startTime(millis()){
-	controller = (CameraController*) Services.get(Service::CameraController);
+	controller = Services.get<CameraController>(Service::CameraController);
 
 	if(controller == nullptr){
 		return;

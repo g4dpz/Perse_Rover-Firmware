@@ -1,13 +1,13 @@
 #include "BatteryLowService.h"
-#include "LEDService.h"
-#include "Util/Services.h"
+#include <LEDService.h>
+#include <ServiceLocator.h>
 #include "Devices/Battery.h"
 #include "Util/stdafx.h"
 
-BatteryLowService::BatteryLowService() : Threaded("BattLowService", 2 * 1024), queue(6), audio(*(Audio*) Services.get(Service::Audio)){
+BatteryLowService::BatteryLowService() : Threaded("BattLowService", 2 * 1024), queue(6), audio(*Services.get<Audio>(Service::Audio)){
 	Events::listen(Facility::Battery, &queue);
 
-	if(const Battery* battery = (Battery*) Services.get(Service::Battery)){
+	if(const Battery* battery = Services.get<Battery>(Service::Battery)){
 		const Battery::Level level = battery->getLevel();
 
 		if(level == Battery::VeryLow){

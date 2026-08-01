@@ -1,11 +1,11 @@
 #include "Rotate180Action.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Devices/MotorDriveController.h"
 #include "Util/stdafx.h"
 #include "Devices/Battery.h"
 
 Rotate180Action::Rotate180Action() : startTime(millis()){
-	controller = (MotorDriveController*) Services.get(Service::MotorDriveController);
+	controller = Services.get<MotorDriveController>(Service::MotorDriveController);
 
 	if(controller == nullptr){
 		return;
@@ -56,7 +56,7 @@ bool Rotate180Action::readyToTransition() const{
 }
 
 uint64_t Rotate180Action::getDuration(){
-	Battery* battery = (Battery*)Services.get(Service::Battery);
+	Battery* battery = Services.get<Battery>(Service::Battery);
 	if (battery == nullptr){
 		return 0;
 	}

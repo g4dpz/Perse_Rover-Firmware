@@ -1,11 +1,11 @@
 #include "PairService.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Events.h"
 #include "Util/stdafx.h"
 
 PairService::PairService() : Threaded("PairService", 2 * 1024),
-							 wifi(*(WiFiAP*) Services.get(Service::WiFi)),
-							 tcp(*(TCPServer*) Services.get(Service::TCP)){
+							 wifi(*Services.get<WiFiAP>(Service::WiFi)),
+							 tcp(*Services.get<TCPServer>(Service::TCP)){
 	wifi.setHidden(false);
 	start();
 }

@@ -1,7 +1,7 @@
 #include "HeadlightsController.h"
 #include "Services/Comm.h"
-#include "Util/Services.h"
-#include "Services/LEDService.h"
+#include <ServiceLocator.h>
+#include <LEDService.h>
 #include "Services/Audio.h"
 
 HeadlightsController::HeadlightsController() : DeviceController("Headlights Controller", false){
@@ -11,7 +11,7 @@ HeadlightsController::HeadlightsController() : DeviceController("Headlights Cont
 }
 
 void HeadlightsController::write(const HeadlightsState& state){
-	LEDService* ledService = (LEDService*) Services.get(Service::LED);
+	LEDService* ledService = Services.get<LEDService>(Service::LED);
 	if(ledService == nullptr){
 		return;
 	}
@@ -30,7 +30,7 @@ HeadlightsState HeadlightsController::getDefaultState() const{
 }
 
 void HeadlightsController::sendState(const HeadlightsState& state, bool local) const{
-	auto comm = (Comm*) Services.get(Service::Comm);
+	auto comm = Services.get<Comm>(Service::Comm);
 	if(comm == nullptr){
 		return;
 	}
@@ -52,7 +52,7 @@ void HeadlightsController::processEvent(const Event& event){
 			.Mode = commEvent->headlights
 	};
 
-	Audio* audio = (Audio*) Services.get(Service::Audio);
+	Audio* audio = Services.get<Audio>(Service::Audio);
 
 	if(getCurrentState().Mode != state.Mode){
 		if(commEvent->headlights == HeadlightsMode::On){

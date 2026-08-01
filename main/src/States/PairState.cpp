@@ -1,34 +1,34 @@
 #include "PairState.h"
-#include "Util/Services.h"
-#include "Services/LEDService.h"
+#include <ServiceLocator.h>
+#include <LEDService.h>
 #include "Devices/Input.h"
 #include "Services/Audio.h"
 #include "States/DriveState/DriveState.h"
 
-PairState::PairState() : State(), queue(10), audio((Audio*) Services.get(Service::Audio)){
+PairState::PairState() : State(), queue(10), audio(Services.get<Audio>(Service::Audio)){
 	Events::listen(Facility::Input, &queue);
 	Events::listen(Facility::Pair, &queue);
 
-	if (LEDService* led = (LEDService*)Services.get(Service::LED)) {
+	if (LEDService* led = Services.get<LEDService>(Service::LED)) {
 		led->on(LED::StatusYellow);
 	}
 
-	if(auto input = (Input*) Services.get(Service::Input)){
+	if(auto input = Services.get<Input>(Service::Input)){
 		if(input->getState(Input::Pair)){
 			startPair();
 		}
 	}
 
-	if(WiFiAP* wifi = (WiFiAP*) Services.get(Service::WiFi)){
+	if(WiFiAP* wifi = Services.get<WiFiAP>(Service::WiFi)){
 		wifi->setHidden(true);
 		wifi->generateNewSSID();
 	}
-	auto* audio = (Audio*) Services.get(Service::Audio);
+	auto* audio = Services.get<Audio>(Service::Audio);
 	audio->setEnabled(true);
 }
 
 PairState::~PairState() {
-	if (LEDService* led = (LEDService*)Services.get(Service::LED)) {
+	if (LEDService* led = Services.get<LEDService>(Service::LED)) {
 		led->off(LED::StatusYellow);
 	}
 
@@ -36,7 +36,7 @@ PairState::~PairState() {
 }
 
 void PairState::loop() {
-	LEDService* led = (LEDService*)Services.get(Service::LED);
+	LEDService* led = Services.get<LEDService>(Service::LED);
 	if (led == nullptr) {
 		return;
 	}
@@ -59,7 +59,7 @@ void PairState::loop() {
 		if (pairEvent != nullptr && pairEvent->success) {
 			audio->play("/spiffs/General/PairSuccess.aac", true);
 
-			if (StateMachine* stateMachine = (StateMachine*)Services.get(Service::StateMachine)) {
+			if (StateMachine* stateMachine = Services.get<StateMachine>(Service::StateMachine)) {
 				stateMachine->transition<DriveState>();
 			}
 		}else if(pairEvent != nullptr && !pairEvent->success){
@@ -75,7 +75,7 @@ void PairState::startPair(){
 
 	pairService = std::make_unique<PairService>();
 
-	if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+	if(LEDService* led = Services.get<LEDService>(Service::LED)){
 		led->off(LED::StatusRed);
 		led->blink(LED::StatusYellow, 0);
 	}
@@ -90,12 +90,12 @@ void PairState::stopPair(){
 
 	pairService.reset();
 
-	if(WiFiAP* wifi = (WiFiAP*) Services.get(Service::WiFi)){
+	if(WiFiAP* wifi = Services.get<WiFiAP>(Service::WiFi)){
 		wifi->setHidden(true);
 		wifi->generateNewSSID();
 	}
 
-	if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+	if(LEDService* led = Services.get<LEDService>(Service::LED)){
 		led->on(LED::StatusYellow);
 	}
 }

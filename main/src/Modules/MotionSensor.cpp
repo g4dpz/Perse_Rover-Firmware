@@ -1,12 +1,12 @@
 #include "MotionSensor.h"
 #include <driver/gpio.h>
 #include "esp_log.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
 MotionSensor::MotionSensor(ModuleBus bus) : Threaded("MotionSens", 2 * 1024),
 											pin(bus == ModuleBus::Left ? (gpio_num_t) A_CTRL_1 : (gpio_num_t) B_CTRL_1), bus(bus),
-											comm(*((Comm*) Services.get(Service::Comm))),
-											audio(*((Audio*) Services.get(Service::Audio))){
+											comm(*Services.get<Comm>(Service::Comm)),
+											audio(*Services.get<Audio>(Service::Audio)){
 	sem = xSemaphoreCreateBinary();
 
 	const gpio_config_t io_conf = {

@@ -1,8 +1,8 @@
 #include "Comm.h"
 #include <RoverStateUtil.h>
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
-Comm::Comm() : Threaded("Comm", 4 * 1024), tcp(*(TCPServer*) Services.get(Service::TCP)), queue(10){
+Comm::Comm() : Threaded("Comm", 4 * 1024), tcp(*Services.get<TCPServer>(Service::TCP)), queue(10){
 	Events::listen(Facility::TCP, &queue);
 	start();
 }

@@ -1,10 +1,10 @@
 #include "GyroModule.h"
 #include "Services/Modules.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 
 GyroModule::GyroModule(I2C& i2c, ModuleBus bus) : SleepyThreaded(50, "Gyro", 3 * 1024), i2c(i2c), bus(bus),
-												  comm(((Comm*) Services.get(Service::Comm))),
-												  audio(((Audio*) Services.get(Service::Audio))){
+												  comm(Services.get<Comm>(Service::Comm)),
+												  audio(Services.get<Audio>(Service::Audio)){
 	const uint8_t initData[2] = { 0x20, 0b01010001 };
 
 	ESP_ERROR_CHECK(i2c.write(Addr, initData, 2));

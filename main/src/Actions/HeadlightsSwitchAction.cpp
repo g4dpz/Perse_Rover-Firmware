@@ -1,10 +1,10 @@
 #include "HeadlightsSwitchAction.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Devices/HeadlightsController.h"
 #include "Services/Audio.h"
 
 HeadlightsSwitchAction::HeadlightsSwitchAction(){
-	HeadlightsController* controller = (HeadlightsController*) Services.get(Service::HeadLightsController);
+	HeadlightsController* controller = Services.get<HeadlightsController>(Service::HeadLightsController);
 
 	if(controller == nullptr){
 		return;
@@ -18,7 +18,7 @@ HeadlightsSwitchAction::HeadlightsSwitchAction(){
 		state.Mode = HeadlightsMode::On;
 	}
 
-	if(Audio* audio = (Audio*) Services.get(Service::Audio)){
+	if(Audio* audio = Services.get<Audio>(Service::Audio)){
 		if(state.Mode == HeadlightsMode::On){
 			audio->play("/spiffs/Systems/LightOn.aac");
 		}else if(state.Mode == HeadlightsMode::Off){

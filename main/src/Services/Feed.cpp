@@ -2,8 +2,8 @@
 #include <esp_log.h>
 #include "Services/Comm.h"
 #include "Util/stdafx.h"
-#include "Services/LEDService.h"
-#include "Util/Services.h"
+#include <LEDService.h>
+#include <ServiceLocator.h>
 #include "Audio.h"
 #include "Settings.h"
 
@@ -26,7 +26,7 @@ Feed::Feed(I2C& i2c) : SleepyThreaded(50, "Feed", 4 * 1024), queue(10),
 Feed::~Feed(){
 	frameSendingThread.stop();
 
-	if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+	if(LEDService* led = Services.get<LEDService>(Service::LED)){
 		led->off(LED::Camera);
 	}
 
@@ -83,7 +83,7 @@ void Feed::sleepyLoop(){
 					data.type = EventData::ScanningEnableChange;
 					data.isScanningEnabled = commEvent->scanningEnable;
 					if(feedQuality != 0){
-						if(Audio* audio = (Audio*) Services.get(Service::Audio)){
+						if(Audio* audio = Services.get<Audio>(Service::Audio)){
 							if(data.isScanningEnabled){
 								audio->play("/spiffs/Systems/ScanOn.aac");
 							}else{
@@ -113,7 +113,7 @@ void IRAM_ATTR Feed::sendFrame(){
 			isScanningEnabled = data.isScanningEnabled;
 
 			if(isScanningEnabled){
-				if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+				if(LEDService* led = Services.get<LEDService>(Service::LED)){
 					led->blink(LED::Camera, 0);
 				}
 			}
@@ -135,13 +135,13 @@ void IRAM_ATTR Feed::sendFrame(){
 	camera->setFormat(PIXFORMAT_RGB565);
 
 	if(feedQuality == 0 && !isScanningEnabled){
-		if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+		if(LEDService* led = Services.get<LEDService>(Service::LED)){
 			led->off(LED::Camera);
 		}
 
 		// If feed was previously on
 		if(camera->isInited()){
-			if(Comm* comm = (Comm*) Services.get(Service::Comm)){
+			if(Comm* comm = Services.get<Comm>(Service::Comm)){
 				comm->sendNoFeed(true);
 			}
 		}
@@ -152,7 +152,7 @@ void IRAM_ATTR Feed::sendFrame(){
 		return;
 	}else{
 		if(!isScanningEnabled){
-			if(LEDService* led = (LEDService*) Services.get(Service::LED)){
+			if(LEDService* led = Services.get<LEDService>(Service::LED)){
 				led->on(LED::Camera);
 			}
 		}
@@ -160,19 +160,19 @@ void IRAM_ATTR Feed::sendFrame(){
 		const bool wasCamOff = !camera->isInited();
 
 		bool flip = false;
-		if(Settings* settings = (Settings*) Services.get(Service::Settings)){
+		if(Settings* settings = Services.get<Settings>(Service::Settings)){
 			flip = settings->get().cameraHorizontalFlip;
 		}
 
 
 		const esp_err_t err = camera->init(flip);
 		if(err != ESP_OK){
-			if(Comm* comm = (Comm*) Services.get(Service::Comm)){
+			if(Comm* comm = Services.get<Comm>(Service::Comm)){
 				comm->sendNoFeed(true);
 			}
 
 			if(shouldPlayAudioOnCamFailure){
-				if(Audio* audio = (Audio*) Services.get(Service::Audio)){
+				if(Audio* audio = Services.get<Audio>(Service::Audio)){
 					audio->play("/spiffs/General/CamFail.aac", true);
 				}
 
@@ -185,7 +185,7 @@ void IRAM_ATTR Feed::sendFrame(){
 			shouldPlayAudioOnCamFailure = true;
 
 			if(wasCamOff && camera->isInited()){
-				if(Comm* comm = (Comm*) Services.get(Service::Comm)){
+				if(Comm* comm = Services.get<Comm>(Service::Comm)){
 					comm->sendNoFeed(false);
 				}
 			}

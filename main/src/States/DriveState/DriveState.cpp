@@ -1,7 +1,7 @@
 #include "DriveState.h"
 #include "Pins.hpp"
 #include "Services/TCPServer.h"
-#include "Util/Services.h"
+#include <ServiceLocator.h>
 #include "Actions/Action.h"
 #include "Actions/GoTowardsAction.h"
 #include "Actions/Rotate180Action.h"
@@ -16,7 +16,7 @@
 #include "Actions/TurnRightGoAheadAction.h"
 #include "Actions/TakeSoilSampleAction.h"
 #include "Services/Feed.h"
-#include "Services/LEDService.h"
+#include <LEDService.h>
 #include "Services/Comm.h"
 #include "Actions/PanicAction.h"
 #include "Services/Audio.h"
@@ -54,10 +54,10 @@ const std::unordered_set<CommType> DriveState::IdleResetComms = {
 		CommType::ModulePlug
 };
 
-DriveState::DriveState() : State(), queue(10), activeAction(nullptr), audio(*(Audio*) Services.get(Service::Audio)){
-	if(const TCPServer* tcp = (TCPServer*) Services.get(Service::TCP)){
+DriveState::DriveState() : State(), queue(10), activeAction(nullptr), audio(*Services.get<Audio>(Service::Audio)){
+	if(const TCPServer* tcp = Services.get<TCPServer>(Service::TCP)){
 		if(!tcp->isConnected()){
-			if(StateMachine* parentStateMachine = (StateMachine*) Services.get(Service::StateMachine)){
+			if(StateMachine* parentStateMachine = Services.get<StateMachine>(Service::StateMachine)){
 				parentStateMachine->transition<PairState>();
 				return;
 			}
@@ -69,13 +69,13 @@ DriveState::DriveState() : State(), queue(10), activeAction(nullptr), audio(*(Au
 	Events::listen(Facility::Comm, &queue);
 	Events::listen(Facility::Input, &queue);
 
-	if (LEDService* led = (LEDService*)Services.get(Service::LED)) {
+	if (LEDService* led = Services.get<LEDService>(Service::LED)) {
 		led->breathe(LED::StatusGreen);
 		led->breathe(LED::Rear);
 	}
 
 	lastSetMillis = millis();
-	if(Settings* settings = (Settings*)Services.get(Service::Settings)){
+	if(Settings* settings = Services.get<Settings>(Service::Settings)){
 		camFlip = settings->get().cameraHorizontalFlip;
 	}
 }
@@ -83,7 +83,7 @@ DriveState::DriveState() : State(), queue(10), activeAction(nullptr), audio(*(Au
 DriveState::~DriveState() {
 	activeAction.reset();
 
-	if (LEDService* led = (LEDService*)Services.get(Service::LED)) {
+	if (LEDService* led = Services.get<LEDService>(Service::LED)) {
 		led->off(LED::StatusGreen);
 		led->on(LED::StatusRed);
 	}
@@ -153,11 +153,11 @@ void DriveState::loop(){
 					audio.play("/spiffs/General/CamFlip.aac");
 				}
 
-				if(auto feed = (Feed*)Services.get(Service::Feed)){
+				if(auto feed = Services.get<Feed>(Service::Feed)){
 					feed->flipCam(camFlip);
 				}
 
-				if(Settings* settings = (Settings*)Services.get(Service::Settings)){
+				if(Settings* settings = Services.get<Settings>(Service::Settings)){
 					auto setts = settings->get();
 					setts.cameraHorizontalFlip = camFlip;
 					settings->set(setts);
@@ -180,7 +180,7 @@ void DriveState::loop(){
 	}
 
 	if(shouldTransition){
-		if(auto parentStateMachine = (StateMachine*) Services.get(Service::StateMachine)){
+		if(auto parentStateMachine = Services.get<StateMachine>(Service::StateMachine)){
 			parentStateMachine->transition<PairState>();
 			return;
 		}
