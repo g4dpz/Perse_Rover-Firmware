@@ -16,7 +16,7 @@ PairService::~PairService(){
 
 void PairService::loop(){
 	if(!wifi.isHidden()){
-		delayMillis(100);
+		delayMillis(500);
 		return;
 	}
 
@@ -32,7 +32,7 @@ void PairService::loop(){
 		return;
 	}
 	
-	delayMillis(100);
+	delayMillis(500);
 }
 
 PairService::State PairService::getState() const{

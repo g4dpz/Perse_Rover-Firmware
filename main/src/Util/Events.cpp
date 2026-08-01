@@ -60,7 +60,7 @@ bool EventQueue::get(Event& event, TickType_t timeout){
 }
 
 bool EventQueue::post(Facility facility, void* data){
-	const InternalEvent event = {
+	InternalEvent event = {
 			.evt = {
 					.facility = facility,
 					.data = data
@@ -68,7 +68,11 @@ bool EventQueue::post(Facility facility, void* data){
 			.killPill = false
 	};
 
-	return xQueueSend(queue, &event, 0) == pdTRUE;
+	if(xQueueSend(queue, &event, 0) != pdTRUE){
+		free(data);
+		return false;
+	}
+	return true;
 }
 
 void EventQueue::reset(){

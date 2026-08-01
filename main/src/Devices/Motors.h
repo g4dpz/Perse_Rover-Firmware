@@ -5,7 +5,7 @@
 #include "Pins.hpp"
 #include "Periph/PWM.h"
 #include "Periph/PinOut.h"
-#include "Util/Threaded.h"
+#include <Threaded.h>
 #include "DriveInfo.h"
 
 class MotorControl : private Threaded {

@@ -2,6 +2,8 @@
 #include "Util/Events.h"
 #include <lwip/sockets.h>
 #include <esp_log.h>
+#include <mutex>
+#include <sys/select.h>
 
 static const char* TAG = "TCPServer";
 
@@ -18,12 +20,14 @@ TCPServer::TCPServer(){
 	inet_pton(AF_INET, "11.0.0.1", &addr.sin_addr);
 	if(bind(sock, (sockaddr*) &addr, sizeof(addr)) != 0){
 		ESP_LOGE(TAG, "Can't bind address to socket, errno=%d: %s", errno, strerror(errno));
+		close(sock);
 		sock = -1;
 		return;
 	}
 
 	if(listen(sock, 1) != 0){
 		ESP_LOGE(TAG, "Can't listen on socket, errno=%d: %s", errno, strerror(errno));
+		close(sock);
 		sock = -1;
 		return;
 	}
@@ -74,20 +78,26 @@ bool TCPServer::accept(){
 }
 
 void TCPServer::disconnect(){
-	if(client == -1){
-		ESP_LOGW(TAG, "Disconnect, but client isn't connected");
-		return;
-	}
+	{
+		std::lock_guard<std::mutex> lock(fdMut);
+		if(client == -1){
+			ESP_LOGW(TAG, "Disconnect, but client isn't connected");
+			return;
+		}
 
-	close(client);
-	client = -1;
+		shutdown(client, SHUT_RDWR);
+		close(client);
+		client = -1;
+	}
 
 	Event event{ Event::Status::Disconnected };
 	Events::post(Facility::TCP, event);
 }
 
 bool TCPServer::read(uint8_t* buf, size_t count){
-	if(client == -1){
+	int fd;
+	{ std::lock_guard<std::mutex> lock(fdMut); fd = client; }
+	if(fd == -1){
 		ESP_LOGW(TAG, "Read, but client isn't connected");
 		return false;
 	}
@@ -96,14 +106,22 @@ bool TCPServer::read(uint8_t* buf, size_t count){
 
 	size_t total = 0;
 	while(total < count){
-		int now = ::read(client, buf + total, count - total);
+		int now = ::read(fd, buf + total, count - total);
 
 		if(now == 0){
 			disconnect();
 			return false;
 		}else if(now < 0){
 			if(errno == EAGAIN || errno == EWOULDBLOCK){
-				vTaskDelay(1);
+				fd_set fds;
+				FD_ZERO(&fds);
+				FD_SET(fd, &fds);
+				timeval tv = { .tv_sec = 0, .tv_usec = 100000 };
+				int sel = select(fd + 1, &fds, nullptr, nullptr, &tv);
+				if(sel <= 0){
+					disconnect();
+					return false;
+				}
 				continue;
 			}else{
 				disconnect();
@@ -118,7 +136,9 @@ bool TCPServer::read(uint8_t* buf, size_t count){
 }
 
 bool TCPServer::write(uint8_t* data, size_t count){
-	if(client == -1){
+	int fd;
+	{ std::lock_guard<std::mutex> lock(fdMut); fd = client; }
+	if(fd == -1){
 		ESP_LOGW(TAG, "Write, but client isn't connected");
 		return false;
 	}
@@ -127,14 +147,22 @@ bool TCPServer::write(uint8_t* data, size_t count){
 
 	size_t total = 0;
 	while(total < count){
-		int now = ::write(client, data + total, count - total);
+		int now = ::write(fd, data + total, count - total);
 
 		if(now == 0){
 			disconnect();
 			return false;
 		}else if(now < 0){
 			if(errno == EAGAIN || errno == EWOULDBLOCK){
-				vTaskDelay(1);
+				fd_set fds;
+				FD_ZERO(&fds);
+				FD_SET(fd, &fds);
+				timeval tv = { .tv_sec = 0, .tv_usec = 100000 };
+				int sel = select(fd + 1, nullptr, &fds, nullptr, &tv);
+				if(sel <= 0){
+					disconnect();
+					return false;
+				}
 				continue;
 			}else{
 				disconnect();

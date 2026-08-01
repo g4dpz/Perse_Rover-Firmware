@@ -3,7 +3,7 @@
 
 
 #include "Periph/Timer.h"
-#include "Threaded.h"
+#include <Threaded.h>
 
 class Easer {
 public:

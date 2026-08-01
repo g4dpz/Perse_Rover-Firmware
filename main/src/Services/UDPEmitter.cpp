@@ -1,6 +1,7 @@
 #include "UDPEmitter.h"
 #include <lwip/sockets.h>
 #include <esp_log.h>
+#include <sys/select.h>
 
 static const char* TAG = "UDPEmitter";
 
@@ -36,7 +37,14 @@ bool UDPEmitter::write(uint8_t* data, size_t count){
 			return false;
 		}else if(now < 0){
 			if(errno == EAGAIN || errno == EWOULDBLOCK){
-				vTaskDelay(1);
+				fd_set fds;
+				FD_ZERO(&fds);
+				FD_SET(sock, &fds);
+				timeval tv = { .tv_sec = 0, .tv_usec = 100000 };
+				int sel = select(sock + 1, nullptr, &fds, nullptr, &tv);
+				if(sel <= 0){
+					return false;
+				}
 				continue;
 			}else{
 				return false;

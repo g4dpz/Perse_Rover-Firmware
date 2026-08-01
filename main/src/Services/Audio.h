@@ -3,8 +3,8 @@
 
 #include <string>
 #include "Devices/AW9523.h"
-#include "Util/Threaded.h"
-#include "Util/Queue.h"
+#include <Threaded.h>
+#include <Queue.h>
 #include <driver/i2s_types.h>
 
 class Audio : private Threaded {

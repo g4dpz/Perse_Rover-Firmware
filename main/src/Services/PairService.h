@@ -3,7 +3,7 @@
 
 #include "Periph/WiFiAP.h"
 #include "TCPServer.h"
-#include "Util/Threaded.h"
+#include <Threaded.h>
 
 class PairService : private Threaded {
 public:

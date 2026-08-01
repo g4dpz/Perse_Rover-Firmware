@@ -8,8 +8,8 @@
 #include <memory>
 #include <mutex>
 #include "Devices/AW9523.h"
-#include "Util/Threaded.h"
-#include "Util/Queue.h"
+#include <Threaded.h>
+#include <Queue.h>
 
 enum class LED : uint8_t {
 	Camera,

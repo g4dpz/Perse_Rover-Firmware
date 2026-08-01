@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <string>
-#include "Util/Threaded.h"
+#include <Threaded.h>
 
 class State
 {
@@ -25,17 +25,17 @@ public:
 	void begin();
 
 	template<typename T, typename... Args>
-	State* transition(Args&&... args);
+	::State* transition(Args&&... args);
 
 protected:
 	virtual void loop() override;
 
 private:
-	State* currentState = nullptr;
+	::State* currentState = nullptr;
 };
 
 template<typename T, typename... Args>
-State* StateMachine::transition(Args&&... args) {
+::State* StateMachine::transition(Args&&... args) {
 	delete currentState;
 	currentState = new T(args...);
 	return currentState;

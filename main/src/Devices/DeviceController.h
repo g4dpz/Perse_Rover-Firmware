@@ -5,8 +5,9 @@
 #include <functional>
 #include <string>
 #include <atomic>
+#include <mutex>
 #include "Util/Events.h"
-#include "Util/Threaded.h"
+#include <Threaded.h>
 #include "Services/TCPServer.h"
 
 enum DeviceControlType {
@@ -33,12 +34,15 @@ public:
 		if(control == Local && value == Remote){
 			T state = getDefaultState();
 
-			if(queuedState.has_value()){
-				state = queuedState.value();
-				queuedState.reset();
-			}else if(!shouldResetStateToDefault){
-				control = value;
-				return;
+			{
+				std::lock_guard<std::mutex> lock(queuedMut);
+				if(queuedState.has_value()){
+					state = queuedState.value();
+					queuedState.reset();
+				}else if(!shouldResetStateToDefault){
+					control = value;
+					return;
+				}
 			}
 
 			write(state);
@@ -76,7 +80,10 @@ protected:
 
 	inline void setRemotely(const T& state){
 		if(control == Local){
-			queuedState = state;
+			{
+				std::lock_guard<std::mutex> lock(queuedMut);
+				queuedState = state;
+			}
 			return;
 		}
 
@@ -90,6 +97,7 @@ private:
 	std::atomic<DeviceControlType> control;
 	std::atomic<T> currentState = {};
 	std::optional<T> queuedState;
+	std::mutex queuedMut;
 	EventQueue eventQueue;
 	ThreadedClosure dcListenThread;
 

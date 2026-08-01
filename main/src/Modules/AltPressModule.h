@@ -2,7 +2,7 @@
 #define PERSE_ROVER_ALTPRESS_H
 
 #include "Periph/I2C.h"
-#include "Util/Threaded.h"
+#include <Threaded.h>
 #include "Services/Comm.h"
 
 class AltPressModule : private SleepyThreaded {

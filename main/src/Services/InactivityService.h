@@ -2,7 +2,7 @@
 #define PERSE_ROVER_INACTIVITYSERVICE_H
 
 #include <atomic>
-#include "Util/Threaded.h"
+#include <Threaded.h>
 #include "Util/Events.h"
 
 class InactivityService : public Threaded {

@@ -3,8 +3,8 @@
 
 #include <hal/gpio_types.h>
 #include <esp_efuse.h>
-#include "Util/Threaded.h"
-#include "Util/Hysteresis.h"
+#include <Threaded.h>
+#include <Hysteresis.h>
 #include "Services/ADCReader.h"
 #include "Util/Events.h"
 

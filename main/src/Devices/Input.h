@@ -1,7 +1,7 @@
 #ifndef CLOCKSTAR_FIRMWARE_INPUT_H
 #define CLOCKSTAR_FIRMWARE_INPUT_H
 
-#include "Util/Threaded.h"
+#include <Threaded.h>
 #include "AW9523.h"
 #include <unordered_map>
 #include <freertos/task.h>
