@@ -37,6 +37,8 @@
 #include "Util/HWVersion.h"
 #include "Settings.h"
 
+std::atomic<bool> g_shuttingDown{false};
+
 [[noreturn]] void shutdown(){
 	ESP_ERROR_CHECK(esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_AUTO));
 	ESP_ERROR_CHECK(esp_sleep_pd_config(ESP_PD_DOMAIN_RC_FAST, ESP_PD_OPTION_AUTO));
@@ -156,10 +158,13 @@ void init(){
 	stateMachine->begin();
 
 	battery->setShutdownCallback([](){
+		g_shuttingDown.store(true, std::memory_order_release);
+
 		if(auto tcp = Services.get<TCPServer>(Service::TCP)){
 			tcp->disconnect();
 		}
 
+		// Stop and delete StateMachine (destructor handles stop+wait)
 		if(auto stateMachine = Services.get<StateMachine>(Service::StateMachine)){
 			Services.set<StateMachine>(Service::StateMachine, nullptr);
 			delete stateMachine;

@@ -3,6 +3,9 @@
 
 #include <cstdint>
 #include <utility>
+#include <atomic>
+
+extern std::atomic<bool> g_shuttingDown;
 
 template<typename T> constexpr
 T map(T val, decltype(val) fromLow, decltype(val) fromHigh, decltype(val) toLow, decltype(val) toHigh){

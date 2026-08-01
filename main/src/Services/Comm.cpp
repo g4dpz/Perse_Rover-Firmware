@@ -1,4 +1,5 @@
 #include "Comm.h"
+#include <esp_log.h>
 #include <RoverStateUtil.h>
 #include <ServiceLocator.h>
 
@@ -100,7 +101,9 @@ void Comm::loop(){
 		if(readOK){
 			Event e = processPacket(packet);
 			if(e.type != CommType::None){
-				Events::post(Facility::Comm, e);
+				if(!Events::post(Facility::Comm, e)){
+					ESP_LOGW("Comm", "Event pool exhausted, comm event dropped");
+				}
 			}
 		}
 	}

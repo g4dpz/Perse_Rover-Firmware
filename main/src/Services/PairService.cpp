@@ -1,4 +1,5 @@
 #include "PairService.h"
+#include <esp_log.h>
 #include <ServiceLocator.h>
 #include "Events.h"
 #include "Util/stdafx.h"
@@ -26,7 +27,9 @@ void PairService::loop(){
 		state = State::Success;
 
 		Event evt{ true };
-		Events::post(Facility::Pair, evt);
+		if(!Events::post(Facility::Pair, evt)){
+			ESP_LOGW("PairService", "Event pool exhausted, pair event dropped");
+		}
 		stop(0);
 
 		return;

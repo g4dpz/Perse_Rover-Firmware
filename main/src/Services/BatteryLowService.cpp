@@ -30,6 +30,8 @@ BatteryLowService::~BatteryLowService(){
 }
 
 void BatteryLowService::loop(){
+	if(g_shuttingDown.load(std::memory_order_acquire)) return;
+
 	Event event{};
 	if(!queue.get(event, portMAX_DELAY)) return;
 

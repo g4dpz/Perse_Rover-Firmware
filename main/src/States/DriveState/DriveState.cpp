@@ -93,6 +93,8 @@ DriveState::~DriveState() {
 }
 
 void DriveState::loop(){
+	if(g_shuttingDown.load(std::memory_order_acquire)) return;
+
 	bool shouldTransition = false;
 
 	Event event = {};

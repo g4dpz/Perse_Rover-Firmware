@@ -125,6 +125,8 @@ void InactivityService::processEvents(){
 }
 
 void InactivityService::onInactive(){
+	g_shuttingDown.store(true, std::memory_order_release);
+
 	Events::unlisten(&queue);
 	ESP_LOGI(TAG, "Inactivity shutdown!");
 

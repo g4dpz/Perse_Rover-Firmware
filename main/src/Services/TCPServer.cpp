@@ -72,7 +72,9 @@ bool TCPServer::accept(){
 	ESP_LOGI(TAG, "Client %s connected", addr_str);
 
 	Event event{ Event::Status::Connected };
-	Events::post(Facility::TCP, event);
+	if(!Events::post(Facility::TCP, event)){
+		ESP_LOGW(TAG, "Event pool exhausted, TCP event dropped");
+	}
 
 	return true;
 }
@@ -91,7 +93,9 @@ void TCPServer::disconnect(){
 	}
 
 	Event event{ Event::Status::Disconnected };
-	Events::post(Facility::TCP, event);
+	if(!Events::post(Facility::TCP, event)){
+		ESP_LOGW(TAG, "Event pool exhausted, TCP event dropped");
+	}
 }
 
 bool TCPServer::read(uint8_t* buf, size_t count){

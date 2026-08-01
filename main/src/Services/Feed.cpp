@@ -102,6 +102,8 @@ void Feed::sleepyLoop(){
 }
 
 void IRAM_ATTR Feed::sendFrame(){
+	if(g_shuttingDown.load(std::memory_order_acquire)) return;
+
 	for(EventData data; communicationQueue.get(data, 0);){
 		if(data.type == EventData::None){
 			continue;
@@ -125,7 +127,9 @@ void IRAM_ATTR Feed::sendFrame(){
 
 	if(oldAction != MarkerAction::None && !isScanningEnabled){
 		oldAction = MarkerAction::None;
-		Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = MarkerAction::None });
+		if(!Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = MarkerAction::None })){
+			ESP_LOGW(tag, "Event pool exhausted, feed marker event dropped");
+		}
 	}
 
 	if(camera == nullptr){
@@ -211,13 +215,17 @@ void IRAM_ATTR Feed::sendFrame(){
 			frameFilterCounter = 0;
 			if(driveInfo.markerInfo.action != oldAction){
 				oldAction = driveInfo.markerInfo.action;
-				Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = driveInfo.markerInfo.action });
+				if(!Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = driveInfo.markerInfo.action })){
+					ESP_LOGW(tag, "Event pool exhausted, feed marker event dropped");
+				}
 			}
 		}else if(driveInfo.markerInfo.action != oldAction){ //currently None, previously not None
 			frameFilterCounter++;
 			if(frameFilterCounter >= FrameFilterCount){
 				oldAction = driveInfo.markerInfo.action;
-				Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = driveInfo.markerInfo.action });
+				if(!Events::post(Facility::Feed, Event{ .type = EventType::MarkerScanned, .markerAction = driveInfo.markerInfo.action })){
+					ESP_LOGW(tag, "Event pool exhausted, feed marker event dropped");
+				}
 			}
 		}
 	}
@@ -230,7 +238,7 @@ void IRAM_ATTR Feed::sendFrame(){
 	}
 
 	const size_t frameSize = driveInfo.size();
-	const size_t sendSize = frameSize + sizeof(FrameHeader) + sizeof(FrameTrailer) + sizeof(size_t) * 2;
+	const size_t sendSize = frameSize + sizeof(FrameHeader) + sizeof(FrameTrailer) + sizeof(size_t) * 2 + 1; // +1 for CRC8 byte
 
 	if(sendSize > TxBufSize){
 		ESP_LOGW(tag, "Data frame buffer larger than send buffer. %zu > %zu\n", sendSize, TxBufSize);
@@ -251,6 +259,8 @@ void IRAM_ATTR Feed::sendFrame(){
 	addData(FrameHeader, sizeof(FrameHeader));
 	addData(&frameSize, sizeof(size_t));
 	addData(shiftedFrame, sizeof(size_t));
+	uint8_t sizeCrc = crc8((const uint8_t*)&frameSize, sizeof(size_t));
+	addData(&sizeCrc, 1);
 	driveInfo.toData(txBuf.data() + cursor);
 	cursor += frameSize;
 	addData(FrameTrailer, sizeof(FrameTrailer));

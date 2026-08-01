@@ -141,7 +141,9 @@ void Battery::sample(bool fresh/* = false*/) {
 	}
 
 	if (oldLevel != getLevel() || fresh) {
-		Events::post(Facility::Battery, Battery::Event{.action = Event::LevelChange, .level = getLevel()});
+		if(!Events::post(Facility::Battery, Battery::Event{.action = Event::LevelChange, .level = getLevel()})){
+			ESP_LOGW("Battery", "Event pool exhausted, battery level event dropped");
+		}
 	}
 
 	if (getLevel() == Critical) {
