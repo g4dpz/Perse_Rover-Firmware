@@ -6,6 +6,7 @@
 #include <esp_sleep.h>
 #include "Util/Services.h"
 #include "Util/stdafx.h"
+#include "Events.h"
 #include "Pins.hpp"
 #include "Periph/WiFiAP.h"
 #include "Periph/I2C.h"
@@ -44,6 +45,8 @@
 }
 
 void init(){
+	Events::init(64, 32);
+
 	if(JigHWTest::checkJig()){
 		printf("Jig\n");
 		auto test = new JigHWTest();

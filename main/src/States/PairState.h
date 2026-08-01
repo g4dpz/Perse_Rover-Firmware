@@ -4,7 +4,7 @@
 #include <memory>
 #include "Services/StateMachine.h"
 #include "Devices/AW9523.h"
-#include "Util/Events.h"
+#include "Events.h"
 #include "Services/PairService.h"
 
 class Audio;

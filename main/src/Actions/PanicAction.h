@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include "Action.h"
-#include "Util/Events.h"
+#include "Events.h"
 
 class PanicAction : public Action {
 public:

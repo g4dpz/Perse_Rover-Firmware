@@ -67,7 +67,7 @@ void PairState::loop() {
 		}
 	}
 
-	free(event.data);
+	Events::free(event);
 }
 
 void PairState::startPair(){

@@ -106,7 +106,7 @@ void Comm::loop(){
 	if(!tcp.isConnected() || !readOK){
 		::Event event{};
 		while(!queue.get(event, portMAX_DELAY));
-		free(event.data);
+		Events::free(event);
 	}
 }
 

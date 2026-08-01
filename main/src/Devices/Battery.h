@@ -6,7 +6,7 @@
 #include <Threaded.h>
 #include <Hysteresis.h>
 #include "Services/ADCReader.h"
-#include "Util/Events.h"
+#include "Events.h"
 
 class Battery : private SleepyThreaded
 {

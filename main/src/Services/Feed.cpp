@@ -97,7 +97,7 @@ void Feed::sleepyLoop(){
 			}
 		}
 
-		free(event.data);
+		Events::free(event);
 	}
 }
 

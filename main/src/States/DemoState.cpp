@@ -80,7 +80,7 @@ void DemoState::loop(){
 		if(evts.get(evt, 5)){
 			auto data = (Input::Data*) evt.data;
 			if(data->btn == Input::Pair && data->action == Input::Data::Press){
-				free(evt.data);
+				Events::free(evt);
 
 				auto stateMachine = (StateMachine*) Services.get(Service::StateMachine);
 				stateMachine->transition<PairState>();
@@ -89,7 +89,7 @@ void DemoState::loop(){
 			}
 		}
 
-		free(evt.data);
+		Events::free(evt);
 	}
 
 	if(millis() - actionTime < Actions[actionIndex].duration) return;

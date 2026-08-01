@@ -26,7 +26,10 @@ void InactivityService::loop(){
 		return;
 	}
 
-	if((paired && millis() - timer >= PairedTimeout) || (!paired && millis() - timer >= UnpairedTimeout)){
+	uint32_t timeout = paired ? PairedTimeout : UnpairedTimeout;
+	uint32_t elapsed = millis() - timer;
+
+	if(elapsed >= timeout){
 		Events::unlisten(&queue);
 		ESP_LOGI(TAG, "Inactivity shutdown!");
 
@@ -53,8 +56,13 @@ void InactivityService::loop(){
 }
 
 bool InactivityService::checkActions(){
+	uint32_t timeout = paired ? PairedTimeout : UnpairedTimeout;
+	uint32_t elapsed = millis() - timer;
+	uint32_t remaining = (elapsed >= timeout) ? 0 : timeout - elapsed;
+	TickType_t waitTicks = pdMS_TO_TICKS(remaining);
+
 	Event e{};
-	if(!queue.get(e, 1000)) return false;
+	if(!queue.get(e, waitTicks)) return false;
 
 	if(e.data == nullptr){
 		return false;
@@ -99,7 +107,7 @@ bool InactivityService::checkActions(){
 		default:
 			break;
 	}
-	free(e.data);
+	Events::free(e);
 
 	return action;
 }

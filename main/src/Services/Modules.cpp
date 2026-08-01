@@ -1,5 +1,5 @@
 #include "Modules.h"
-#include "Util/Events.h"
+#include "Events.h"
 #include <driver/gpio.h>
 #include "Modules/AltPressModule.h"
 #include "Modules/GyroModule.h"
@@ -229,5 +229,5 @@ void Modules::connectionLoop(){
 		}
 	}
 
-	free(e.data);
+	Events::free(e);
 }

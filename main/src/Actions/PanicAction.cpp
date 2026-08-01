@@ -88,7 +88,7 @@ void PanicAction::loop(){
 				markForDestroy();
 			}
 
-			free(event.data);
+			Events::free(event);
 		}else if(event.facility == Facility::TCP){
 			const TCPServer::Event* tcpEvent = (TCPServer::Event*) event.data;
 			if (tcpEvent->status == TCPServer::Event::Status::Disconnected){

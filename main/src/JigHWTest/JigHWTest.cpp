@@ -10,7 +10,7 @@
 #include <driver/ledc.h>
 #include <esp_camera.h>
 #include "Devices/Input.h"
-#include "Util/Events.h"
+#include "Events.h"
 #include "Util/HWVersion.h"
 #include "Services/Modules.h"
 
@@ -182,7 +182,7 @@ bool JigHWTest::ModulesCheck(){
 			Event evt{};
 			if(!evts.get(evt, portMAX_DELAY)) continue;
 			mEvt = *((Modules::Event*) evt.data);
-			free(evt.data);
+			Events::free(evt);
 			break;
 		}
 		return mEvt;
@@ -519,7 +519,7 @@ void JigHWTest::AudioVisualTest(){
 			if(data->action == Input::Data::Press && data->btn == Input::Button::Pair){
 				mute = true;
 			}
-			free(evt.data);
+			Events::free(evt);
 		}
 
 		if(!mute && audio != nullptr){

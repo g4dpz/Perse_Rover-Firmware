@@ -6,7 +6,7 @@
 #include <string>
 #include <atomic>
 #include <mutex>
-#include "Util/Events.h"
+#include "Events.h"
 #include <Threaded.h>
 #include "Services/TCPServer.h"
 
@@ -120,7 +120,7 @@ private:
 			processEvent(event);
 		}
 
-		free(event.data);
+		Events::free(event);
 	}
 };
 

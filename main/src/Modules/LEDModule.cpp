@@ -53,7 +53,7 @@ void LEDModule::sleepyLoop(){
 			}
 		}
 
-		free(event.data);
+		Events::free(event);
 	}
 
 	if(state == oldState){

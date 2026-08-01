@@ -2,7 +2,7 @@
 #include <cmath>
 #include <utility>
 #include "Pins.hpp"
-#include "Util/Events.h"
+#include "Events.h"
 #include "Util/stdafx.h"
 #include "Services/Comm.h"
 #include "Util/Services.h"
@@ -77,7 +77,7 @@ void Battery::sleepyLoop() {
 
 	for(::Event event{}; eventQueue.get(event, 0);){
 		if(event.facility != Facility::TCP){
-			free(event.data);
+			Events::free(event);
 			continue;
 		}
 
@@ -100,7 +100,7 @@ void Battery::sleepyLoop() {
 			oldValueSent = 0;
 		}
 
-		free(event.data);
+		Events::free(event);
 	}
 
 	sample();

@@ -9,7 +9,7 @@
 #include <Threaded.h>
 #include "UDPEmitter.h"
 #include "Devices/Camera.h"
-#include "Util/Events.h"
+#include "Events.h"
 #include "Util/MarkerScanner.h"
 #include <Queue.h>
 
